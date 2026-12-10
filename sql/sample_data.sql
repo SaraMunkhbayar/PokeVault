@@ -1,4 +1,3 @@
--- 03_sample_data.sql
 SET client_encoding = 'UTF8';
 
 -- Hand-authored synthetic data for a freshly created Pokébase schema.

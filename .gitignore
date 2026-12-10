@@ -16,6 +16,13 @@ bin/
 out/
 *.class
 
+.project
+.classpath
+.settings/
+.factorypath
+.idea/
+*.iml
+
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
