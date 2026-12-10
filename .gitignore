@@ -1,0 +1,9 @@
+db.properties
+.env
+
+target/
+*.class
+
+.idea/
+.DS_Store
+Thumbs.db
