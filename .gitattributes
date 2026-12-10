@@ -1,0 +1,17 @@
+# Normalize line endings so Windows and Mac/Linux teammates don't produce whole-file diffs.
+* text=auto
+
+*.java text
+*.sql  text
+*.md   text
+*.xml  text
+*.properties text
+*.sh   text eol=lf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+*.png  binary
+*.jpg  binary
+*.jar  binary
+*.pdf  binary
+*.docx binary

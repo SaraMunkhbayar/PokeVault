@@ -7,3 +7,23 @@ target/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local database credentials
+db.properties
+
+target/
+bin/
+out/
+*.class
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Large generated performance data
+sql/perf/*.csv
+sql/perf/data/
