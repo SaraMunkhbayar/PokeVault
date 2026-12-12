@@ -1,0 +1,653 @@
+Source snapshots
+60f65f7d0d3051a24d6970f9f4d1316d24895d4b
+cfaa569b046992dd20c1244e63a56d07311e2e61
+== reset
+SET
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/reset.sql:15: NOTICE:  table "tradeitem" does not exist, skipping
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/reset.sql:15: NOTICE:  table "deckcard" does not exist, skipping
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/reset.sql:15: NOTICE:  table "pricehistory" does not exist, skipping
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/reset.sql:15: NOTICE:  table "tradetransaction" does not exist, skipping
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/reset.sql:15: NOTICE:  table "deck" does not exist, skipping
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/reset.sql:15: NOTICE:  table "userinventory" does not exist, skipping
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/reset.sql:15: NOTICE:  table "card" does not exist, skipping
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/reset.sql:15: NOTICE:  table "cardset" does not exist, skipping
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/reset.sql:15: NOTICE:  table "collector" does not exist, skipping
+DROP TABLE
+== create tables
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+== indexes
+SET
+== sample data
+SET
+INSERT 0 3
+INSERT 0 2
+INSERT 0 6
+INSERT 0 8
+INSERT 0 2
+INSERT 0 5
+INSERT 0 4
+INSERT 0 2
+INSERT 0 4
+== verify (changes are rolled back)
+SET
+BEGIN
+CREATE VIEW
+     relation     | actual | expected 
+------------------+--------+----------
+ Card             |      6 |        6
+ CardSet          |      2 |        2
+ Collector        |      3 |        3
+ Deck             |      2 |        2
+ DeckCard         |      5 |        5
+ PriceHistory     |      4 |        4
+ TradeItem        |      4 |        4
+ TradeTransaction |      2 |        2
+ UserInventory    |      8 |        8
+(9 rows)
+
+DO
+  username  |  card_name   | condition 
+------------+--------------+-----------
+ ash_demo   | Pikachu      | Near Mint
+ brock_demo | Water Energy | Near Mint
+ misty_demo | Squirtle     | Mint
+(3 rows)
+
+   deck_name    |  card_name   | required | owned 
+----------------+--------------+----------+-------
+ Coast Practice | Squirtle     |        1 |     1
+ Coast Practice | Trail Map    |        1 |     1
+ Coast Practice | Water Energy |        2 |     1
+ Field Practice | Pikachu      |        2 |     2
+ Field Practice | Trail Map    |        1 |     0
+(5 rows)
+
+ observed_on | price_usd 
+-------------+-----------
+ 2025-07-01  |      2.20
+ 2025-07-08  |      2.50
+ 2025-07-15  |      2.40
+(3 rows)
+
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/verify_sample_data.sql:111: NOTICE:  PASS 23505 duplicate card number within set
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/verify_sample_data.sql:111: NOTICE:  PASS 23503 non-existent inventory card
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/verify_sample_data.sql:111: NOTICE:  PASS 23514 zero deck quantity
+psql:/tmp/pokevault-reports.2RT2ydTk/sql/verify_sample_data.sql:111: NOTICE:  PASS 23514 accepted trade without completion timestamp
+DO
+ROLLBACK
+
+Setup finished: every check above passed.
+Six reports on original fixture
+ inventory_id |  username  |  card_name   |    set_name    | condition 
+--------------+------------+--------------+----------------+-----------
+            2 | ash_demo   | Pikachu      | Field Studies  | Near Mint
+            5 | misty_demo | Squirtle     | Coastal Trails | Mint
+            6 | brock_demo | Water Energy | Coastal Trails | Near Mint
+(3 rows)
+
+psql:/tmp/pokevault-reports.2RT2ydTk/reports.sql:23: ERROR:  syntax error at or near "NULL"
+LINE 8: ORDER BY total_purchase_cost DESC NULL LAST, C.collector_id;
+                                          ^
+waiting for server to shut down.... done
+server stopped
+Temporary test correction for Report 2: NULL LAST -> NULLS LAST. Repository query unchanged.
+ inventory_id |  username  |  card_name   |    set_name    | condition 
+--------------+------------+--------------+----------------+-----------
+            2 | ash_demo   | Pikachu      | Field Studies  | Near Mint
+            5 | misty_demo | Squirtle     | Coastal Trails | Mint
+            6 | brock_demo | Water Energy | Coastal Trails | Near Mint
+(3 rows)
+
+ collector_id |  username  | total_cards | total_purchase_cost 
+--------------+------------+-------------+---------------------
+            1 | ash_demo   |           3 |                9.00
+            2 | misty_demo |           3 |                4.00
+            3 | brock_demo |           2 |                0.45
+(3 rows)
+
+ card_id |  card_name   |    set_name    | card_number 
+---------+--------------+----------------+-------------
+       4 | Squirtle     | Coastal Trails | 001
+       5 | Water Energy | Coastal Trails | 002
+       2 | Bulbasaur    | Field Studies  | 002
+       3 | Trail Map    | Field Studies  | 003
+(4 rows)
+
+ collector_id |  username  
+--------------+------------
+            1 | ash_demo
+            3 | brock_demo
+            2 | misty_demo
+(3 rows)
+
+ card_name |    set_name    | price_usd 
+-----------+----------------+-----------
+ Lapras    | Coastal Trails |      5.75
+ Pikachu   | Field Studies  |      2.40
+(2 rows)
+
+   set_id   |    set_name    | distinct_cards_owned | printed_total | completion_percentage 
+------------+----------------+----------------------+---------------+-----------------------
+ demo-coast | Coastal Trails |                    1 |             6 |                 16.67
+ demo-field | Field Studies  |                    1 |             6 |                 16.67
+(2 rows)
+
+Synthetic performance fixture: 160000 additional rows each in UserInventory and PriceHistory
+INSERT 0 160000
+INSERT 0 160000
+ANALYZE
+Report 1 baseline (three executions)
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2486.97..2487.24 rows=107 width=115) (actual time=6.702..6.705 rows=83 loops=1)
+   Sort Key: p.card_name, c.username, u.inventory_id
+   Sort Method: quicksort  Memory: 29kB
+   Buffers: shared hit=874
+   ->  Nested Loop  (cost=0.00..2483.37 rows=107 width=115) (actual time=0.015..6.656 rows=83 loops=1)
+         Join Filter: ((p.set_id)::text = (s.set_id)::text)
+         Rows Removed by Join Filter: 29
+         Buffers: shared hit=868
+         ->  Nested Loop  (cost=0.00..2479.67 rows=107 width=112) (actual time=0.010..6.638 rows=83 loops=1)
+               Join Filter: (p.card_id = u.card_id)
+               Rows Removed by Join Filter: 169
+               Buffers: shared hit=867
+               ->  Nested Loop  (cost=0.00..2470.12 rows=107 width=96) (actual time=0.007..6.613 rows=83 loops=1)
+                     Join Filter: (c.collector_id = u.collector_id)
+                     Rows Removed by Join Filter: 84
+                     Buffers: shared hit=866
+                     ->  Seq Scan on userinventory u  (cost=0.00..2465.08 rows=107 width=90) (actual time=0.004..6.590 rows=83 loops=1)
+                           Filter: is_for_trade
+                           Rows Removed by Filter: 159925
+                           Buffers: shared hit=865
+                     ->  Materialize  (cost=0.00..1.04 rows=3 width=14) (actual time=0.000..0.000 rows=2 loops=83)
+                           Buffers: shared hit=1
+                           ->  Seq Scan on collector c  (cost=0.00..1.03 rows=3 width=14) (actual time=0.001..0.001 rows=3 loops=1)
+                                 Buffers: shared hit=1
+               ->  Materialize  (cost=0.00..1.09 rows=6 width=24) (actual time=0.000..0.000 rows=3 loops=83)
+                     Buffers: shared hit=1
+                     ->  Seq Scan on card p  (cost=0.00..1.06 rows=6 width=24) (actual time=0.001..0.001 rows=5 loops=1)
+                           Buffers: shared hit=1
+         ->  Materialize  (cost=0.00..1.03 rows=2 width=25) (actual time=0.000..0.000 rows=1 loops=83)
+               Buffers: shared hit=1
+               ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.001..0.001 rows=2 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=322 dirtied=1
+ Planning Time: 0.538 ms
+ Execution Time: 6.734 ms
+(36 rows)
+
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2486.97..2487.24 rows=107 width=115) (actual time=7.647..7.650 rows=83 loops=1)
+   Sort Key: p.card_name, c.username, u.inventory_id
+   Sort Method: quicksort  Memory: 29kB
+   Buffers: shared hit=874
+   ->  Nested Loop  (cost=0.00..2483.37 rows=107 width=115) (actual time=0.011..7.596 rows=83 loops=1)
+         Join Filter: ((p.set_id)::text = (s.set_id)::text)
+         Rows Removed by Join Filter: 29
+         Buffers: shared hit=868
+         ->  Nested Loop  (cost=0.00..2479.67 rows=107 width=112) (actual time=0.009..7.577 rows=83 loops=1)
+               Join Filter: (p.card_id = u.card_id)
+               Rows Removed by Join Filter: 169
+               Buffers: shared hit=867
+               ->  Nested Loop  (cost=0.00..2470.12 rows=107 width=96) (actual time=0.006..7.549 rows=83 loops=1)
+                     Join Filter: (c.collector_id = u.collector_id)
+                     Rows Removed by Join Filter: 84
+                     Buffers: shared hit=866
+                     ->  Seq Scan on userinventory u  (cost=0.00..2465.08 rows=107 width=90) (actual time=0.003..7.522 rows=83 loops=1)
+                           Filter: is_for_trade
+                           Rows Removed by Filter: 159925
+                           Buffers: shared hit=865
+                     ->  Materialize  (cost=0.00..1.04 rows=3 width=14) (actual time=0.000..0.000 rows=2 loops=83)
+                           Buffers: shared hit=1
+                           ->  Seq Scan on collector c  (cost=0.00..1.03 rows=3 width=14) (actual time=0.001..0.001 rows=3 loops=1)
+                                 Buffers: shared hit=1
+               ->  Materialize  (cost=0.00..1.09 rows=6 width=24) (actual time=0.000..0.000 rows=3 loops=83)
+                     Buffers: shared hit=1
+                     ->  Seq Scan on card p  (cost=0.00..1.06 rows=6 width=24) (actual time=0.001..0.001 rows=5 loops=1)
+                           Buffers: shared hit=1
+         ->  Materialize  (cost=0.00..1.03 rows=2 width=25) (actual time=0.000..0.000 rows=1 loops=83)
+               Buffers: shared hit=1
+               ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.001..0.001 rows=2 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=332
+ Planning Time: 0.579 ms
+ Execution Time: 7.678 ms
+(36 rows)
+
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2486.97..2487.24 rows=107 width=115) (actual time=6.615..6.617 rows=83 loops=1)
+   Sort Key: p.card_name, c.username, u.inventory_id
+   Sort Method: quicksort  Memory: 29kB
+   Buffers: shared hit=874
+   ->  Nested Loop  (cost=0.00..2483.37 rows=107 width=115) (actual time=0.014..6.565 rows=83 loops=1)
+         Join Filter: ((p.set_id)::text = (s.set_id)::text)
+         Rows Removed by Join Filter: 29
+         Buffers: shared hit=868
+         ->  Nested Loop  (cost=0.00..2479.67 rows=107 width=112) (actual time=0.011..6.546 rows=83 loops=1)
+               Join Filter: (p.card_id = u.card_id)
+               Rows Removed by Join Filter: 169
+               Buffers: shared hit=867
+               ->  Nested Loop  (cost=0.00..2470.12 rows=107 width=96) (actual time=0.007..6.519 rows=83 loops=1)
+                     Join Filter: (c.collector_id = u.collector_id)
+                     Rows Removed by Join Filter: 84
+                     Buffers: shared hit=866
+                     ->  Seq Scan on userinventory u  (cost=0.00..2465.08 rows=107 width=90) (actual time=0.004..6.491 rows=83 loops=1)
+                           Filter: is_for_trade
+                           Rows Removed by Filter: 159925
+                           Buffers: shared hit=865
+                     ->  Materialize  (cost=0.00..1.04 rows=3 width=14) (actual time=0.000..0.000 rows=2 loops=83)
+                           Buffers: shared hit=1
+                           ->  Seq Scan on collector c  (cost=0.00..1.03 rows=3 width=14) (actual time=0.001..0.001 rows=3 loops=1)
+                                 Buffers: shared hit=1
+               ->  Materialize  (cost=0.00..1.09 rows=6 width=24) (actual time=0.000..0.000 rows=3 loops=83)
+                     Buffers: shared hit=1
+                     ->  Seq Scan on card p  (cost=0.00..1.06 rows=6 width=24) (actual time=0.001..0.002 rows=5 loops=1)
+                           Buffers: shared hit=1
+         ->  Materialize  (cost=0.00..1.03 rows=2 width=25) (actual time=0.000..0.000 rows=1 loops=83)
+               Buffers: shared hit=1
+               ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.001..0.001 rows=2 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=332
+ Planning Time: 0.585 ms
+ Execution Time: 6.648 ms
+(36 rows)
+
+Report 5 baseline (three executions)
+                                                                                                              QUERY PLAN                                                                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=409.37..409.37 rows=1 width=31) (actual time=0.380..0.381 rows=6 loops=1)
+   Buffers: shared hit=449
+   ->  Sort  (cost=409.37..409.37 rows=1 width=31) (actual time=0.380..0.380 rows=6 loops=1)
+         Sort Key: p.price_usd DESC, c.card_id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=449
+         ->  Nested Loop  (cost=4.56..409.36 rows=1 width=31) (actual time=0.040..0.361 rows=6 loops=1)
+               Join Filter: ((c.set_id)::text = (s.set_id)::text)
+               Rows Removed by Join Filter: 3
+               Buffers: shared hit=443
+               ->  Nested Loop  (cost=4.56..408.31 rows=1 width=28) (actual time=0.038..0.354 rows=6 loops=1)
+                     Buffers: shared hit=437
+                     ->  Seq Scan on card c  (cost=0.00..1.06 rows=6 width=24) (actual time=0.002..0.002 rows=6 loops=1)
+                           Buffers: shared hit=1
+                     ->  Bitmap Heap Scan on pricehistory p  (cost=4.56..67.87 rows=1 width=8) (actual time=0.041..0.058 rows=1 loops=6)
+                           Recheck Cond: ((c.card_id = card_id) AND ((price_source)::text = 'Synthetic demo feed'::text))
+                           Filter: ((price_usd IS NOT NULL) AND (recorded_at = (SubPlan 2)))
+                           Rows Removed by Filter: 13
+                           Heap Blocks: exact=82
+                           Buffers: shared hit=436
+                           ->  Bitmap Index Scan on pricehistory_card_id_price_source_recorded_at_key  (cost=0.00..4.56 rows=14 width=0) (actual time=0.007..0.007 rows=14 loops=6)
+                                 Index Cond: ((card_id = c.card_id) AND ((price_source)::text = 'Synthetic demo feed'::text))
+                                 Buffers: shared hit=18
+                           SubPlan 2
+                             ->  Result  (cost=0.82..0.83 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                   Buffers: shared hit=336
+                                   InitPlan 1
+                                     ->  Limit  (cost=0.42..0.82 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                           Buffers: shared hit=336
+                                           ->  Index Only Scan Backward using pricehistory_card_id_price_source_recorded_at_key on pricehistory p2  (cost=0.42..5351.79 rows=13334 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                                 Index Cond: ((card_id = p.card_id) AND (price_source = (p.price_source)::text))
+                                                 Heap Fetches: 84
+                                                 Buffers: shared hit=336
+               ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.000..0.000 rows=2 loops=6)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=342
+ Planning Time: 0.597 ms
+ Execution Time: 0.411 ms
+(39 rows)
+
+                                                                                                              QUERY PLAN                                                                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=409.37..409.37 rows=1 width=31) (actual time=0.327..0.328 rows=6 loops=1)
+   Buffers: shared hit=449
+   ->  Sort  (cost=409.37..409.37 rows=1 width=31) (actual time=0.327..0.327 rows=6 loops=1)
+         Sort Key: p.price_usd DESC, c.card_id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=449
+         ->  Nested Loop  (cost=4.56..409.36 rows=1 width=31) (actual time=0.026..0.307 rows=6 loops=1)
+               Join Filter: ((c.set_id)::text = (s.set_id)::text)
+               Rows Removed by Join Filter: 3
+               Buffers: shared hit=443
+               ->  Nested Loop  (cost=4.56..408.31 rows=1 width=28) (actual time=0.025..0.300 rows=6 loops=1)
+                     Buffers: shared hit=437
+                     ->  Seq Scan on card c  (cost=0.00..1.06 rows=6 width=24) (actual time=0.001..0.002 rows=6 loops=1)
+                           Buffers: shared hit=1
+                     ->  Bitmap Heap Scan on pricehistory p  (cost=4.56..67.87 rows=1 width=8) (actual time=0.034..0.049 rows=1 loops=6)
+                           Recheck Cond: ((c.card_id = card_id) AND ((price_source)::text = 'Synthetic demo feed'::text))
+                           Filter: ((price_usd IS NOT NULL) AND (recorded_at = (SubPlan 2)))
+                           Rows Removed by Filter: 13
+                           Heap Blocks: exact=82
+                           Buffers: shared hit=436
+                           ->  Bitmap Index Scan on pricehistory_card_id_price_source_recorded_at_key  (cost=0.00..4.56 rows=14 width=0) (actual time=0.005..0.005 rows=14 loops=6)
+                                 Index Cond: ((card_id = c.card_id) AND ((price_source)::text = 'Synthetic demo feed'::text))
+                                 Buffers: shared hit=18
+                           SubPlan 2
+                             ->  Result  (cost=0.82..0.83 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                   Buffers: shared hit=336
+                                   InitPlan 1
+                                     ->  Limit  (cost=0.42..0.82 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                           Buffers: shared hit=336
+                                           ->  Index Only Scan Backward using pricehistory_card_id_price_source_recorded_at_key on pricehistory p2  (cost=0.42..5351.79 rows=13334 width=8) (actual time=0.001..0.001 rows=1 loops=84)
+                                                 Index Cond: ((card_id = p.card_id) AND (price_source = (p.price_source)::text))
+                                                 Heap Fetches: 84
+                                                 Buffers: shared hit=336
+               ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.000..0.000 rows=2 loops=6)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=342
+ Planning Time: 0.574 ms
+ Execution Time: 0.381 ms
+(39 rows)
+
+                                                                                                              QUERY PLAN                                                                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=409.37..409.37 rows=1 width=31) (actual time=0.266..0.267 rows=6 loops=1)
+   Buffers: shared hit=449
+   ->  Sort  (cost=409.37..409.37 rows=1 width=31) (actual time=0.265..0.266 rows=6 loops=1)
+         Sort Key: p.price_usd DESC, c.card_id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=449
+         ->  Nested Loop  (cost=4.56..409.36 rows=1 width=31) (actual time=0.027..0.253 rows=6 loops=1)
+               Join Filter: ((c.set_id)::text = (s.set_id)::text)
+               Rows Removed by Join Filter: 3
+               Buffers: shared hit=443
+               ->  Nested Loop  (cost=4.56..408.31 rows=1 width=28) (actual time=0.025..0.247 rows=6 loops=1)
+                     Buffers: shared hit=437
+                     ->  Seq Scan on card c  (cost=0.00..1.06 rows=6 width=24) (actual time=0.001..0.002 rows=6 loops=1)
+                           Buffers: shared hit=1
+                     ->  Bitmap Heap Scan on pricehistory p  (cost=4.56..67.87 rows=1 width=8) (actual time=0.028..0.040 rows=1 loops=6)
+                           Recheck Cond: ((c.card_id = card_id) AND ((price_source)::text = 'Synthetic demo feed'::text))
+                           Filter: ((price_usd IS NOT NULL) AND (recorded_at = (SubPlan 2)))
+                           Rows Removed by Filter: 13
+                           Heap Blocks: exact=82
+                           Buffers: shared hit=436
+                           ->  Bitmap Index Scan on pricehistory_card_id_price_source_recorded_at_key  (cost=0.00..4.56 rows=14 width=0) (actual time=0.004..0.004 rows=14 loops=6)
+                                 Index Cond: ((card_id = c.card_id) AND ((price_source)::text = 'Synthetic demo feed'::text))
+                                 Buffers: shared hit=18
+                           SubPlan 2
+                             ->  Result  (cost=0.82..0.83 rows=1 width=8) (actual time=0.001..0.002 rows=1 loops=84)
+                                   Buffers: shared hit=336
+                                   InitPlan 1
+                                     ->  Limit  (cost=0.42..0.82 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=84)
+                                           Buffers: shared hit=336
+                                           ->  Index Only Scan Backward using pricehistory_card_id_price_source_recorded_at_key on pricehistory p2  (cost=0.42..5351.79 rows=13334 width=8) (actual time=0.001..0.001 rows=1 loops=84)
+                                                 Index Cond: ((card_id = p.card_id) AND (price_source = (p.price_source)::text))
+                                                 Heap Fetches: 84
+                                                 Buffers: shared hit=336
+               ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.000..0.000 rows=2 loops=6)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=342
+ Planning Time: 0.495 ms
+ Execution Time: 0.289 ms
+(39 rows)
+
+Experimental indexes
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+Report 1 indexed (three executions)
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=319.29..319.56 rows=107 width=47) (actual time=0.209..0.212 rows=83 loops=1)
+   Sort Key: p.card_name, c.username, u.inventory_id
+   Sort Method: quicksort  Memory: 29kB
+   Buffers: shared hit=90 read=1
+   ->  Hash Join  (cost=12.00..315.69 rows=107 width=47) (actual time=0.040..0.162 rows=83 loops=1)
+         Hash Cond: (u.collector_id = c.collector_id)
+         Buffers: shared hit=84 read=1
+         ->  Hash Join  (cost=10.93..313.94 rows=107 width=41) (actual time=0.031..0.146 rows=83 loops=1)
+               Hash Cond: (u.card_id = p.card_id)
+               Buffers: shared hit=83 read=1
+               ->  Bitmap Heap Scan on userinventory u  (cost=8.70..310.24 rows=107 width=22) (actual time=0.015..0.119 rows=83 loops=1)
+                     Recheck Cond: is_for_trade
+                     Heap Blocks: exact=81
+                     Buffers: shared hit=81 read=1
+                     ->  Bitmap Index Scan on test_inventory_trade  (cost=0.00..8.68 rows=107 width=0) (actual time=0.008..0.008 rows=83 loops=1)
+                           Buffers: shared read=1
+               ->  Hash  (cost=2.15..2.15 rows=6 width=27) (actual time=0.011..0.011 rows=6 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=2
+                     ->  Hash Join  (cost=1.04..2.15 rows=6 width=27) (actual time=0.008..0.009 rows=6 loops=1)
+                           Hash Cond: ((p.set_id)::text = (s.set_id)::text)
+                           Buffers: shared hit=2
+                           ->  Seq Scan on card p  (cost=0.00..1.06 rows=6 width=24) (actual time=0.002..0.002 rows=6 loops=1)
+                                 Buffers: shared hit=1
+                           ->  Hash  (cost=1.02..1.02 rows=2 width=25) (actual time=0.003..0.003 rows=2 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.001..0.001 rows=2 loops=1)
+                                       Buffers: shared hit=1
+         ->  Hash  (cost=1.03..1.03 rows=3 width=14) (actual time=0.006..0.006 rows=3 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on collector c  (cost=0.00..1.03 rows=3 width=14) (actual time=0.002..0.003 rows=3 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=346 read=1
+ Planning Time: 0.614 ms
+ Execution Time: 0.246 ms
+(38 rows)
+
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=319.29..319.56 rows=107 width=47) (actual time=0.172..0.176 rows=83 loops=1)
+   Sort Key: p.card_name, c.username, u.inventory_id
+   Sort Method: quicksort  Memory: 29kB
+   Buffers: shared hit=91
+   ->  Hash Join  (cost=12.00..315.69 rows=107 width=47) (actual time=0.034..0.126 rows=83 loops=1)
+         Hash Cond: (u.collector_id = c.collector_id)
+         Buffers: shared hit=85
+         ->  Hash Join  (cost=10.93..313.94 rows=107 width=41) (actual time=0.026..0.111 rows=83 loops=1)
+               Hash Cond: (u.card_id = p.card_id)
+               Buffers: shared hit=84
+               ->  Bitmap Heap Scan on userinventory u  (cost=8.70..310.24 rows=107 width=22) (actual time=0.011..0.084 rows=83 loops=1)
+                     Recheck Cond: is_for_trade
+                     Heap Blocks: exact=81
+                     Buffers: shared hit=82
+                     ->  Bitmap Index Scan on test_inventory_trade  (cost=0.00..8.68 rows=107 width=0) (actual time=0.005..0.005 rows=83 loops=1)
+                           Buffers: shared hit=1
+               ->  Hash  (cost=2.15..2.15 rows=6 width=27) (actual time=0.011..0.012 rows=6 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=2
+                     ->  Hash Join  (cost=1.04..2.15 rows=6 width=27) (actual time=0.008..0.010 rows=6 loops=1)
+                           Hash Cond: ((p.set_id)::text = (s.set_id)::text)
+                           Buffers: shared hit=2
+                           ->  Seq Scan on card p  (cost=0.00..1.06 rows=6 width=24) (actual time=0.002..0.002 rows=6 loops=1)
+                                 Buffers: shared hit=1
+                           ->  Hash  (cost=1.02..1.02 rows=2 width=25) (actual time=0.003..0.003 rows=2 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.001..0.001 rows=2 loops=1)
+                                       Buffers: shared hit=1
+         ->  Hash  (cost=1.03..1.03 rows=3 width=14) (actual time=0.005..0.005 rows=3 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on collector c  (cost=0.00..1.03 rows=3 width=14) (actual time=0.002..0.002 rows=3 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=345
+ Planning Time: 0.546 ms
+ Execution Time: 0.207 ms
+(38 rows)
+
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=319.29..319.56 rows=107 width=47) (actual time=0.188..0.191 rows=83 loops=1)
+   Sort Key: p.card_name, c.username, u.inventory_id
+   Sort Method: quicksort  Memory: 29kB
+   Buffers: shared hit=91
+   ->  Hash Join  (cost=12.00..315.69 rows=107 width=47) (actual time=0.039..0.135 rows=83 loops=1)
+         Hash Cond: (u.collector_id = c.collector_id)
+         Buffers: shared hit=85
+         ->  Hash Join  (cost=10.93..313.94 rows=107 width=41) (actual time=0.030..0.118 rows=83 loops=1)
+               Hash Cond: (u.card_id = p.card_id)
+               Buffers: shared hit=84
+               ->  Bitmap Heap Scan on userinventory u  (cost=8.70..310.24 rows=107 width=22) (actual time=0.013..0.088 rows=83 loops=1)
+                     Recheck Cond: is_for_trade
+                     Heap Blocks: exact=81
+                     Buffers: shared hit=82
+                     ->  Bitmap Index Scan on test_inventory_trade  (cost=0.00..8.68 rows=107 width=0) (actual time=0.005..0.005 rows=83 loops=1)
+                           Buffers: shared hit=1
+               ->  Hash  (cost=2.15..2.15 rows=6 width=27) (actual time=0.012..0.013 rows=6 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=2
+                     ->  Hash Join  (cost=1.04..2.15 rows=6 width=27) (actual time=0.009..0.011 rows=6 loops=1)
+                           Hash Cond: ((p.set_id)::text = (s.set_id)::text)
+                           Buffers: shared hit=2
+                           ->  Seq Scan on card p  (cost=0.00..1.06 rows=6 width=24) (actual time=0.002..0.003 rows=6 loops=1)
+                                 Buffers: shared hit=1
+                           ->  Hash  (cost=1.02..1.02 rows=2 width=25) (actual time=0.003..0.003 rows=2 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.001..0.001 rows=2 loops=1)
+                                       Buffers: shared hit=1
+         ->  Hash  (cost=1.03..1.03 rows=3 width=14) (actual time=0.005..0.005 rows=3 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on collector c  (cost=0.00..1.03 rows=3 width=14) (actual time=0.002..0.002 rows=3 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=345
+ Planning Time: 0.628 ms
+ Execution Time: 0.226 ms
+(38 rows)
+
+Report 5 indexed (three executions)
+                                                                                               QUERY PLAN                                                                                               
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=259.27..259.27 rows=1 width=31) (actual time=0.364..0.365 rows=6 loops=1)
+   Buffers: shared hit=436 read=4
+   ->  Sort  (cost=259.27..259.27 rows=1 width=31) (actual time=0.364..0.364 rows=6 loops=1)
+         Sort Key: p.price_usd DESC, c.card_id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=436 read=4
+         ->  Nested Loop  (cost=0.42..259.26 rows=1 width=31) (actual time=0.038..0.350 rows=6 loops=1)
+               Join Filter: ((c.set_id)::text = (s.set_id)::text)
+               Rows Removed by Join Filter: 3
+               Buffers: shared hit=430 read=4
+               ->  Nested Loop  (cost=0.42..258.21 rows=1 width=28) (actual time=0.037..0.344 rows=6 loops=1)
+                     Join Filter: (c.card_id = p.card_id)
+                     Rows Removed by Join Filter: 15
+                     Buffers: shared hit=424 read=4
+                     ->  Index Scan using test_price_source_card_date on pricehistory p  (cost=0.42..257.08 rows=1 width=8) (actual time=0.035..0.334 rows=6 loops=1)
+                           Index Cond: ((price_source)::text = 'Synthetic demo feed'::text)
+                           Filter: ((price_usd IS NOT NULL) AND (recorded_at = (SubPlan 2)))
+                           Rows Removed by Filter: 78
+                           Buffers: shared hit=418 read=4
+                           SubPlan 2
+                             ->  Result  (cost=0.62..0.63 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                   Buffers: shared hit=336
+                                   InitPlan 1
+                                     ->  Limit  (cost=0.42..0.62 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                           Buffers: shared hit=336
+                                           ->  Index Only Scan using test_price_source_card_date on pricehistory p2  (cost=0.42..2661.38 rows=13334 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                                 Index Cond: ((price_source = (p.price_source)::text) AND (card_id = p.card_id))
+                                                 Heap Fetches: 84
+                                                 Buffers: shared hit=336
+                     ->  Seq Scan on card c  (cost=0.00..1.06 rows=6 width=24) (actual time=0.000..0.001 rows=4 loops=6)
+                           Buffers: shared hit=6
+               ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.000..0.000 rows=2 loops=6)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=364 read=1
+ Planning Time: 0.635 ms
+ Execution Time: 0.390 ms
+(37 rows)
+
+                                                                                               QUERY PLAN                                                                                               
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=259.27..259.27 rows=1 width=31) (actual time=0.300..0.301 rows=6 loops=1)
+   Buffers: shared hit=440
+   ->  Sort  (cost=259.27..259.27 rows=1 width=31) (actual time=0.300..0.301 rows=6 loops=1)
+         Sort Key: p.price_usd DESC, c.card_id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=440
+         ->  Nested Loop  (cost=0.42..259.26 rows=1 width=31) (actual time=0.020..0.288 rows=6 loops=1)
+               Join Filter: ((c.set_id)::text = (s.set_id)::text)
+               Rows Removed by Join Filter: 3
+               Buffers: shared hit=434
+               ->  Nested Loop  (cost=0.42..258.21 rows=1 width=28) (actual time=0.019..0.279 rows=6 loops=1)
+                     Join Filter: (c.card_id = p.card_id)
+                     Rows Removed by Join Filter: 15
+                     Buffers: shared hit=428
+                     ->  Index Scan using test_price_source_card_date on pricehistory p  (cost=0.42..257.08 rows=1 width=8) (actual time=0.017..0.271 rows=6 loops=1)
+                           Index Cond: ((price_source)::text = 'Synthetic demo feed'::text)
+                           Filter: ((price_usd IS NOT NULL) AND (recorded_at = (SubPlan 2)))
+                           Rows Removed by Filter: 78
+                           Buffers: shared hit=422
+                           SubPlan 2
+                             ->  Result  (cost=0.62..0.63 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                   Buffers: shared hit=336
+                                   InitPlan 1
+                                     ->  Limit  (cost=0.42..0.62 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                           Buffers: shared hit=336
+                                           ->  Index Only Scan using test_price_source_card_date on pricehistory p2  (cost=0.42..2661.38 rows=13334 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                                 Index Cond: ((price_source = (p.price_source)::text) AND (card_id = p.card_id))
+                                                 Heap Fetches: 84
+                                                 Buffers: shared hit=336
+                     ->  Seq Scan on card c  (cost=0.00..1.06 rows=6 width=24) (actual time=0.000..0.000 rows=4 loops=6)
+                           Buffers: shared hit=6
+               ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.000..0.000 rows=2 loops=6)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=361
+ Planning Time: 0.614 ms
+ Execution Time: 0.329 ms
+(37 rows)
+
+                                                                                               QUERY PLAN                                                                                               
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=259.27..259.27 rows=1 width=31) (actual time=0.283..0.284 rows=6 loops=1)
+   Buffers: shared hit=440
+   ->  Sort  (cost=259.27..259.27 rows=1 width=31) (actual time=0.283..0.283 rows=6 loops=1)
+         Sort Key: p.price_usd DESC, c.card_id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=440
+         ->  Nested Loop  (cost=0.42..259.26 rows=1 width=31) (actual time=0.020..0.271 rows=6 loops=1)
+               Join Filter: ((c.set_id)::text = (s.set_id)::text)
+               Rows Removed by Join Filter: 3
+               Buffers: shared hit=434
+               ->  Nested Loop  (cost=0.42..258.21 rows=1 width=28) (actual time=0.019..0.265 rows=6 loops=1)
+                     Join Filter: (c.card_id = p.card_id)
+                     Rows Removed by Join Filter: 15
+                     Buffers: shared hit=428
+                     ->  Index Scan using test_price_source_card_date on pricehistory p  (cost=0.42..257.08 rows=1 width=8) (actual time=0.017..0.257 rows=6 loops=1)
+                           Index Cond: ((price_source)::text = 'Synthetic demo feed'::text)
+                           Filter: ((price_usd IS NOT NULL) AND (recorded_at = (SubPlan 2)))
+                           Rows Removed by Filter: 78
+                           Buffers: shared hit=422
+                           SubPlan 2
+                             ->  Result  (cost=0.62..0.63 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                   Buffers: shared hit=336
+                                   InitPlan 1
+                                     ->  Limit  (cost=0.42..0.62 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                           Buffers: shared hit=336
+                                           ->  Index Only Scan using test_price_source_card_date on pricehistory p2  (cost=0.42..2661.38 rows=13334 width=8) (actual time=0.002..0.002 rows=1 loops=84)
+                                                 Index Cond: ((price_source = (p.price_source)::text) AND (card_id = p.card_id))
+                                                 Heap Fetches: 84
+                                                 Buffers: shared hit=336
+                     ->  Seq Scan on card c  (cost=0.00..1.06 rows=6 width=24) (actual time=0.000..0.000 rows=4 loops=6)
+                           Buffers: shared hit=6
+               ->  Seq Scan on cardset s  (cost=0.00..1.02 rows=2 width=25) (actual time=0.000..0.000 rows=2 loops=6)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=361
+ Planning Time: 0.593 ms
+ Execution Time: 0.311 ms
+(37 rows)
+
