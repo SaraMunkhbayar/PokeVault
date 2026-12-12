@@ -1,4 +1,4 @@
--- Report 1: Cards available for trade with owner and set details
+-- Report 1: Cards available for trade with owner and details
 -- Joining multiple relations
 SELECT U.inventory_id, C.username, P.card_name, S.set_name, U.condition
 FROM UserInventory U
@@ -20,7 +20,7 @@ FROM Collector C
 LEFT JOIN UserInventory U
     ON C.collector_id = U.collector_id
 GROUP BY C.collector_id, C.username
-ORDER BY total_purchase_cost DESC NULL LAST, C.collector_id;
+ORDER BY total_purchase_cost DESC NULLS LAST, C.collector_id;
 
 -- Report 3: Cards missing from a selected collector's collection
 -- Involving subquery
