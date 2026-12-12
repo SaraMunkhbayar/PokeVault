@@ -31,7 +31,7 @@ public class MainFrame extends JFrame {
         screens.addTab("Collection", new CollectionPanel(status));
         screens.addTab("Decks", comingSoon("Decks", "Build decks from the card catalog."));
         screens.addTab("Prices", comingSoon("Prices", "Record and browse card price history."));
-        screens.addTab("Reports", comingSoon("Reports", "Run the team's SQL queries and see the results."));
+        screens.addTab("Reports", new ReportsPanel(status));
         screens.addTab("Trades", comingSoon("Trades", "Trade cards with other collectors."));
 
         // Reload a screen's data every time the user switches to it.
@@ -55,6 +55,8 @@ public class MainFrame extends JFrame {
         Component current = screens.getSelectedComponent();
         if (current instanceof CrudPanel<?> screen) {
             screen.onShown();
+        } else if (current instanceof ReportsPanel reports) {
+            reports.onShown();
         }
     }
 
