@@ -10,7 +10,7 @@ import java.util.List;
 import pokebase.db.Database;
 import pokebase.model.Card;
 
-// Insert, search, update and delete for the card catalog.
+/** Insert, search, update and delete for the card catalog. */
 public class CardDao {
 
     // "CAST(? AS VARCHAR) IS NULL OR ..." means "skip this filter when the parameter is null".
