@@ -11,7 +11,7 @@ import java.util.List;
 import pokebase.db.Database;
 import pokebase.model.InventoryItem;
 
-// Insert, search, update and delete for the copies collectors own (UserInventory). */
+/** Insert, search, update and delete for the copies collectors own (UserInventory). */
 public class InventoryDao {
 
     // Joins four tables so each copy shows its owner, card and set by name.

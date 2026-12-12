@@ -11,7 +11,7 @@ import java.util.List;
 import pokebase.db.Database;
 import pokebase.model.CardSet;
 
-// Insert, search, update and delete for card sets.
+/** Insert, search, update and delete for card sets. */
 public class CardSetDao {
 
     private static final String SEARCH_SQL = """
