@@ -4,10 +4,9 @@ import java.util.function.Predicate;
 
 import javax.swing.JComboBox;
 
-/**
- * A dropdown entry: the value the code uses, plus the text the user sees.
- * Example: new Option<>(collector, collector.username())
- */
+// A dropdown entry: the value the code uses, plus the text the user sees.
+
+ 
 public record Option<T>(T value, String label) {
 
     @Override

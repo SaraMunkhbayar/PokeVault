@@ -15,7 +15,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 
-/** The main window: navigation on the left, the current screen on the right, status bar at the bottom. */
+// The main window: navigation on the left, the current screen on the right, status bar at the bottom. 
 public class MainFrame extends JFrame {
 
     private final JTabbedPane screens = new JTabbedPane(JTabbedPane.LEFT);
@@ -26,9 +26,9 @@ public class MainFrame extends JFrame {
 
         screens.putClientProperty("JTabbedPane.minimumTabWidth", 150); // FlatLaf: even-width nav items
         screens.addTab("Collectors", new CollectorsPanel(status));
-        screens.addTab("Card Sets", comingSoon("Card Sets", "Expansions that cards are printed in."));
-        screens.addTab("Cards", comingSoon("Cards", "The card catalog."));
-        screens.addTab("Collection", comingSoon("Collection", "The copies each collector owns."));
+        screens.addTab("Card Sets", new CardSetsPanel(status));
+        screens.addTab("Cards", new CardsPanel(status));
+        screens.addTab("Collection", new CollectionPanel(status));
         screens.addTab("Decks", comingSoon("Decks", "Build decks from the card catalog."));
         screens.addTab("Prices", comingSoon("Prices", "Record and browse card price history."));
         screens.addTab("Reports", comingSoon("Reports", "Run the team's SQL queries and see the results."));

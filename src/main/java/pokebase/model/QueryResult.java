@@ -6,10 +6,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Column names plus rows, for any query.
- * The Reports screen uses this so one JTable can display every report.
- */
 public record QueryResult(List<String> columns, List<List<Object>> rows) {
 
     /** Reads every row of the result set. Call it inside try-with-resources. */

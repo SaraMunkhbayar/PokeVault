@@ -6,10 +6,8 @@ import java.util.function.Function;
 
 import javax.swing.table.AbstractTableModel;
 
-/**
- * A JTable model backed by a list of records.
- * Each column says its header, its type (for sorting and display) and how to read it from a row.
- */
+
+//Each column says its header, its type (for sorting and display) and how to read it from a row.
 public class ListTableModel<T> extends AbstractTableModel {
 
     public record Column<R>(String name, Class<?> type, Function<R, Object> value) {

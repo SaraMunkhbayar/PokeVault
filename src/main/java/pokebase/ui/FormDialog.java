@@ -23,16 +23,7 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
-/**
- * A modal Add/Edit form. Usage:
- *
- *   FormDialog<Collector> dialog = new FormDialog<>(this, "Add collector");
- *   dialog.addField("Username", usernameField, "Up to 50 characters");
- *   Collector saved = dialog.open(() -> build the record (validation), record -> save it with the DAO);
- *
- * Validation errors and database errors (like a duplicate username) appear inside the dialog,
- * which stays open so the user can fix the problem. open() returns null if the user cancels.
- */
+
 public class FormDialog<T> extends JDialog {
 
     /** Reads the fields and builds the record, throwing Validate.Invalid if something is wrong. */

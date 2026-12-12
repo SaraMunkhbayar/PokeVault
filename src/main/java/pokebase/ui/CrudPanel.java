@@ -26,16 +26,6 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.table.DefaultTableCellRenderer;
 
-/**
- * The shared layout and behavior of every Add/Search/Edit/Delete screen:
- *
- *   Title and description
- *   Search box + extra filters + Search button
- *   Results table (click a header to sort, double-click a row to edit)
- *   Add / Edit / Delete buttons + result count
- *
- * A screen only fills in the parts that differ: how to search, the editor form, and how to delete.
- */
 public abstract class CrudPanel<T> extends JPanel {
 
     protected final StatusBar status;

@@ -10,7 +10,7 @@ import java.util.List;
 import pokebase.db.Database;
 import pokebase.model.Collector;
 
-/** Insert, search, update and delete for collectors. Every statement uses ? parameters. */
+// Insert, search, update and delete for collectors. Every statement uses ? parameters. 
 public class CollectorDao {
 
     private static final String SEARCH_SQL = """

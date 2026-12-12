@@ -8,7 +8,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.UIManager;
 
-/** The strip along the bottom of the window that confirms what just happened. */
+// The strip along the bottom of the window that confirms what just happened.
 public class StatusBar extends JLabel {
 
     private static final Color SUCCESS = new Color(0x2E7D32);

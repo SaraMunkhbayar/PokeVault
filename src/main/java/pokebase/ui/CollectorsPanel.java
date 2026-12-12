@@ -9,7 +9,7 @@ import javax.swing.JTextField;
 import pokebase.dao.CollectorDao;
 import pokebase.model.Collector;
 
-/** Add, search, edit and delete collectors. The simplest screen: copy this pattern for new ones. */
+// Add, search, edit and delete collectors.
 public class CollectorsPanel extends CrudPanel<Collector> {
 
     private final CollectorDao dao = new CollectorDao();
